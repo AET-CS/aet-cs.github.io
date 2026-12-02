@@ -6,6 +6,10 @@ classes:
 ---
 
 ## Daily Calendar
+- December 2, 2026 (Wednesday)
+    - Go over sorting HW
+    - Coding Project: SeeSort. Unzip [the code](./Sorting/seesort.zip) and move the .java files into the src folder of a new project
+    - Project [instructions](./Sorting/SeeSort.pdf)
 - November 23, 2025 (Monday)
     - Vending Machine [coding project](./VendingMachine/VendingMachine-assignment.pdf). Download these files
         - [Snack.java](./VendingMachine/Snack.java)

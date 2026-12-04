@@ -11,7 +11,7 @@ classes:
     - Coding Project: SeeSort. Unzip [the code](./Sorting/seesort.zip) and move the .java files into the src folder of a new project
     - Project [instructions](./Sorting/SeeSort.pdf)
     - Demo sort videos: [Bubble](./Sorting/BubbleSort.mov); [Selection](./Sorting/SelectionSort.mov); [Insertion](./Sorting/InsertionSort.mov)
-    - Upload your sort files to Javadrop (assignment coming soon)
+    - HW due: Upload your sort files to Javadrop
     - QUIZ next class -- "fill in the missing line(s)" for one of these algorithms
 - November 23, 2025 (Monday)
     - Vending Machine [coding project](./VendingMachine/VendingMachine-assignment.pdf). Download these files

@@ -6,6 +6,14 @@ classes:
 ---
 
 ## Daily Calendar
+- December 4, 2026 (Friday)
+    - Sorting quiz (fill in the missing lines)
+    - Sorting practice problems [handout](./practice/sorting/sorting-a-practice.pdf) and [key](./practice/sorting/sorting-a-practice-key.pdf)
+    - SeeSort Analysis project
+        - Use [this handout](./practice/sorting/SeeSort%20How%20Fast%20Is%20Your%20Sort.pdf) to fill in run times of SeeSort on various lists
+        - Make a [loglog plot](./practice/sorting/loglog-sheet.pdf) of your results and find the slopes
+        - Finish for HW, discuss next class
+    - Half-test (no FRQ) next class on Sorting. All concepts from last 2 weeks
 - December 2, 2026 (Wednesday)
     - Go over sorting HW
     - Coding Project: SeeSort. Unzip [the code](./Sorting/seesort.zip) and move the .java files into the src folder of a new project

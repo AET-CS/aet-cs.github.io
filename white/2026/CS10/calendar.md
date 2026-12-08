@@ -6,6 +6,10 @@ classes:
 ---
 
 ## Daily Calendar
+- December 8, 2026 (Tuesday)
+    - Sorting Half-Test (no FRQ)
+    - In class practice on AP Classroom (Sorting, pre-test)
+    - Discussion on merging two sorted lists.
 - December 4, 2026 (Friday)
     - Sorting quiz (fill in the missing lines)
     - Sorting practice problems [handout](./practice/sorting/sorting-a-practice.pdf) and [key](./practice/sorting/sorting-a-practice-key.pdf)

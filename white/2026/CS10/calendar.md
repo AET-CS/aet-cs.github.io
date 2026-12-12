@@ -8,10 +8,10 @@ classes:
 ## Daily Calendar
 - December 10, 2026 (Thursday)
     - Lecture on Merge Sort
+    - MergeSort [pseudocode hints](./Sorting/MergeSort_Pseudocode.md)
     - Implement [MergeSort.java](./Sorting/SeeSort/MergeSort.java) and check it with [CheckMerge.java](./Sorting/SeeSort/CheckMerge.java)
-    - Upload to JavaDrop by end of class
+    - Upload to JavaDrop by next class
     - Add to your SeeSort Program and try it out
-
 - December 8, 2026 (Tuesday)
     - Sorting Half-Test (no FRQ)
     - In class practice on AP Classroom (Sorting, pre-test)

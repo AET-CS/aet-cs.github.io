@@ -6,6 +6,11 @@ classes:
 ---
 
 ## Daily Calendar
+- December 14, 2026 (Monday)
+    - Quicksort: the partition step
+    - Step through partition with the [Partition Explorer](./practice/sorting/partition-explorer.html)
+    - Partition trace [worksheet](./practice/sorting/Quicksort%20Partition%20Trace.pdf) and [key](./practice/sorting/Quicksort%20Partition%20Trace%20%E2%80%94%20Key.pdf)
+    - Assignment: add QuickSort to your SeeSort program
 - December 10, 2026 (Thursday)
     - Lecture on Merge Sort
     - MergeSort [pseudocode hints](./Sorting/MergeSort_Pseudocode.md)

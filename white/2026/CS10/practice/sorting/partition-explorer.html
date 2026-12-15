@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title>Partition Explorer</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap"
+              rel="stylesheet">
+        <style>
+/* VOICE everyday: a study tool for students working alone or in pairs
+   IDEA watching quicksort's partition move values one loop pass at a time
+   PICTURE the array as bars with i and p pointers, the code beside it, the trace table beneath
+   COLOUR white paper, ink; smaller = blue filled, not smaller = orange ring, unchecked = grey dashed, pivot = purple
+   TYPE Figtree 800 + Figtree, code in the system monospace
+   LAYOUT laptop: array + trace | code + variables + setup; phone: stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f141a);--ink:light-dark(#15202b,#e9eef4);--soft:light-dark(#5b6876,#9aa7b5);--panel:light-dark(#f6f8fb,#161d25);--edge:light-dark(#dfe4ea,#2a3440);--grid:light-dark(#e8edf2,#1f2832);--yes:light-dark(#1d5fd8,#6ea2ff);--ysoft:light-dark(#e8f0ff,#16233a);--no:light-dark(#c9560a,#ff9a45);--nsoft:light-dark(#fff1e5,#33230f);--hi:light-dark(#fff7d6,#2b2710);--path:light-dark(#7a3cd6,#b892ff);--psoft:light-dark(#f3ecff,#251a38);--idle:light-dark(#d5dce4,#34404d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1280px;margin:0 auto;padding:20px max(3vw,16px) 40px}
+header{margin-bottom:14px}
+h1{font-weight:800;font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.sub{color:var(--soft);margin:6px 0 0;max-width:72ch}
+.sub code,.msg code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em}
+.msg code{line-height:1}
+button,input,select{font-family:Figtree,sans-serif}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--edge);background:var(--bg);color:var(--ink);font-weight:600;font-size:15px;border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer}
+.btn:hover:not(:disabled){border-color:var(--soft)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.sm{min-height:36px;font-size:14px;padding:0 12px}
+.btn[aria-pressed=true]{background:var(--hi);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--yes);outline-offset:2px}
+.stage{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;align-items:start}
+.col{display:flex;flex-direction:column;gap:14px;min-width:0}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:14px;padding:12px 14px}
+.card h2{font-size:14px;font-weight:600;color:var(--soft);margin:0;text-transform:uppercase;letter-spacing:.04em}
+.cardhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.lanewrap{background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:10px 4px 6px;overflow:hidden}
+.lane{position:relative;margin:0 auto;height:300px}
+.item{position:absolute;top:0;height:178px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:left .45s ease}
+.lane.still .item,.lane.still .ptr{transition:none}
+.tag{position:absolute;top:0;font-size:12px;font-weight:700;color:var(--path);letter-spacing:.02em;visibility:hidden}
+.item.pivot .tag{visibility:visible}
+.bar{border-radius:6px 6px 2px 2px;border:2px dashed var(--soft);background:var(--idle)}
+.item.small .bar{background:var(--yes);border:2px solid var(--yes)}
+.item.big .bar{background:var(--nsoft);border:4px solid var(--no)}
+.item.pivot .bar{background:var(--path);border:2px solid var(--path)}
+.item.out .bar{background:none;border:2px dotted var(--edge)}
+.val{margin-top:6px;height:36px;display:flex;align-items:center;justify-content:center;border-radius:8px;font-weight:800;font-variant-numeric:tabular-nums;border:2px solid transparent}
+.item.cur .val{background:var(--hi);border-color:var(--ink)}
+.item.out .val{color:var(--soft);font-weight:500}
+.item.final .val{background:var(--psoft);border-color:var(--path)}
+.idx{position:absolute;top:184px;text-align:center;font-size:13px;color:var(--soft);font-variant-numeric:tabular-nums;line-height:1.2}
+.idx b{display:block;font-size:11px;color:var(--ink);font-weight:700}
+.ptr{position:absolute;top:220px;display:flex;flex-direction:column;align-items:center;transition:left .35s ease;pointer-events:none}
+.ptr .tri{width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:9px solid var(--ink)}
+.ptr span{margin-top:2px;font:700 14px ui-monospace,SFMono-Regular,Menlo,monospace;border-radius:999px;padding:0 8px;border:2px solid var(--ink);line-height:20px;white-space:nowrap}
+.ptr.p span{background:var(--ink);color:var(--bg)}
+.ptr.i span{background:var(--bg)}
+.ptr[hidden]{display:none}
+.brk{position:absolute;top:262px;height:34px;border-top:3px solid;border-left:3px solid;border-right:3px solid;border-radius:6px 6px 0 0;text-align:center;font-size:12px;line-height:1.15;padding-top:2px;overflow:hidden;white-space:nowrap}
+.brk.small{border-color:var(--yes);color:var(--yes)}
+.brk.big{border-color:var(--no);color:var(--no)}
+.brk.idle{border-color:var(--soft);color:var(--soft);border-style:dashed}
+.brk b{font-weight:800;font-size:13px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--soft);margin:10px 2px 0}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:14px;height:14px;border-radius:3px;flex:none}
+.sw.small{background:var(--yes)}
+.sw.big{background:var(--nsoft);border:3px solid var(--no)}
+.sw.idle{background:var(--idle);border:2px dashed var(--soft)}
+.sw.pivot{background:var(--path)}
+.msg{background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:12px 14px;margin:10px 0 0;font-size:17px;min-height:calc(26px + 19.5px + 4.5em)}
+.kick{display:block;font-size:13px;font-weight:700;color:var(--soft);text-transform:uppercase;letter-spacing:.04em;margin-bottom:2px}
+.msg.y{border-color:var(--yes);background:var(--ysoft)}
+.msg.n{border-color:var(--no);background:var(--nsoft)}
+.msg.done{border-color:var(--path);background:var(--psoft)}
+.controls{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.controls .grow{flex:1}
+.prog{color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.code{margin:0;background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:8px 0;overflow-x:auto;font:12.5px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace}
+.code .in{display:inline-block;min-width:100%}
+.ln{display:block;padding:0 12px 0 0;white-space:pre;border-left:4px solid transparent}
+.ln i{display:inline-block;width:2.6em;text-align:right;padding-right:12px;color:var(--soft);font-style:normal;user-select:none}
+.ln .cm{color:var(--soft)}
+.ln.on{background:var(--hi);border-left-color:var(--ink);font-weight:700}
+.vars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.var{background:var(--bg);border:1px solid var(--edge);border-radius:10px;padding:6px 4px;text-align:center}
+.var .k{font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--soft)}
+.var .v{font-weight:800;font-size:24px;line-height:1.15;font-variant-numeric:tabular-nums}
+.var.chg{border-color:var(--ink);background:var(--hi)}
+.var.pv .v{color:var(--path)}
+.setup label{display:block;font-size:13px;font-weight:600;color:var(--soft);margin:0 0 2px}
+.setup select,.setup input{width:100%;min-height:40px;border:1px solid var(--edge);border-radius:8px;background:var(--bg);color:var(--ink);font-size:15px;padding:0 8px}
+.setup .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end;margin-bottom:12px}
+.setup .row3{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;gap:8px;margin-bottom:8px}
+.setup .err{color:var(--no);font-size:14px;margin:4px 0 0;min-height:1.4em}
+.setup .hint{color:var(--soft);font-size:13px;margin:0 0 8px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:center;padding:5px 7px;border-bottom:1px solid var(--edge);white-space:nowrap}
+th{font-weight:600;color:var(--soft);font-size:13px;vertical-align:bottom}
+th:first-child,td:first-child{text-align:left}
+th.a0,td.a0{border-left:3px solid var(--ink)}
+th.grp{text-align:center;font-style:italic;font-weight:500;border-bottom:0;padding-bottom:0}
+td.out,th.out{color:var(--soft);opacity:.6}
+td.swp{font-weight:800;color:var(--ink);box-shadow:inset 0 -3px 0 var(--ink)}
+tr.last td{background:var(--hi)}
+td.yes{color:var(--yes);font-weight:700}
+td.no{color:var(--no);font-weight:700}
+.empty{color:var(--soft);font-size:15px;margin:4px 0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.item,.ptr{transition:none}}
+@media(max-width:960px){.stage{grid-template-columns:minmax(0,1fr)}.col{display:contents}#arrayCard{order:1}#codeCard{order:2}#traceCard{order:3}#setupCard{order:4}}
+@media(max-width:600px){.msg{font-size:16px;min-height:calc(29px + 19.5px + 6em)}.var .v{font-size:20px}th,td{padding:4px 5px;font-size:13px}.controls .btn{padding:0 11px}}
+        </style>
+    </head>
+    <body>
+        <div class="wrap">
+            <header>
+                <h1>Partition Explorer</h1>
+                <p class="sub">
+                    Step through <code>partition(a, lo, hi)</code> one line at a time, like a debugger: the highlighted line runs when you click Next.
+                    The pivot is the last value, <code>a[hi]</code>. Watch where each value goes, and why.
+                </p>
+            </header>
+            <div class="stage">
+                <div class="col">
+                    <section class="card" id="arrayCard" aria-labelledby="arrH">
+                        <div class="cardhead">
+                            <h2 id="arrH">The array</h2>
+                            <button class="btn sm" id="ruleBtn" aria-pressed="false">Show the groups</button>
+                        </div>
+                        <div class="lanewrap" id="lanewrap" aria-hidden="true">
+                            <div class="lane still" id="lane"></div>
+                        </div>
+                        <div class="legend" aria-hidden="true">
+                            <span><i class="sw small"></i>smaller than the pivot</span>
+                            <span><i class="sw big"></i>not smaller</span>
+                            <span><i class="sw idle"></i>not checked yet</span>
+                            <span><i class="sw pivot"></i>pivot</span>
+                        </div>
+                        <p class="vh" id="arrText" aria-live="polite"></p>
+                        <div class="controls">
+                            <button class="btn" id="backBtn" aria-label="Back one step">◀ Back</button>
+                            <button class="btn primary" id="nextBtn" aria-label="Next step">Next ▶</button>
+                            <button class="btn" id="playBtn" aria-pressed="false">Play</button>
+                            <button class="btn" id="endBtn">To the end</button>
+                            <button class="btn" id="resetBtn">Start over</button>
+                            <span class="grow"></span>
+                            <span class="prog" id="prog"></span>
+                        </div>
+                        <div class="msg" id="msg" aria-live="polite"></div>
+                    </section>
+                    <section class="card" id="traceCard" aria-labelledby="trH">
+                        <div class="cardhead">
+                            <h2 id="trH">Trace table</h2>
+                        </div>
+                        <div class="scroll" id="trace"></div>
+                    </section>
+                </div>
+                <div class="col">
+                    <section class="card" id="codeCard" aria-labelledby="codeH">
+                        <div class="cardhead">
+                            <h2 id="codeH">The code</h2>
+                        </div>
+                        <pre class="code" id="code"></pre>
+                        <div class="cardhead" style="margin:12px 0 8px">
+                            <h2>Variables</h2>
+                        </div>
+                        <div class="vars" id="vars"></div>
+                    </section>
+                    <section class="card setup" id="setupCard" aria-labelledby="setH">
+                        <div class="cardhead">
+                            <h2 id="setH">Pick an array</h2>
+                        </div>
+                        <div class="row">
+                            <div>
+                                <label for="preset">Example</label>
+                                <select id="preset"></select>
+                            </div>
+                            <button class="btn sm" id="randBtn">Random</button>
+                        </div>
+                        <p class="hint">Or type your own: up to 12 whole numbers from 0 to 99.</p>
+                        <div class="row3">
+                            <div>
+                                <label for="vals">Values</label>
+                                <input id="vals" inputmode="numeric" autocomplete="off" spellcheck="false">
+                            </div>
+                            <div>
+                                <label for="loIn">lo</label>
+                                <input id="loIn" type="number" min="0" inputmode="numeric">
+                            </div>
+                            <div>
+                                <label for="hiIn">hi</label>
+                                <input id="hiIn" type="number" min="1" inputmode="numeric" placeholder="last">
+                            </div>
+                        </div>
+                        <button class="btn sm" id="useBtn">Partition these</button>
+                        <p class="err" id="err" role="alert"></p>
+                    </section>
+                </div>
+            </div>
+        </div>
+        <script>
+const $ = id => document.getElementById(id);
+
+const CODE = [
+    'public int partition(SortArray a, int lo, int hi) {',
+    '    int p = lo;      // a[lo..p-1] < pivot',
+    '    for (int i = lo; i < hi; i++) {',
+    '        if (a.get(i) < a.get(hi)) {  // pivot',
+    '            a.swap(i, p);',
+    '            p++;',
+    '        }',
+    '    }',
+    '    a.swap(p, hi);      // pivot after the small values',
+    '    return p;',
+    '}'
+];
+
+const PRESETS = [
+    { name: 'Worked example', a: [3, 7, 1, 8, 2, 5], lo: 0, hi: 5 },
+    { name: 'Mixed values', a: [8, 3, 10, 6, 1, 9, 4, 7], lo: 0, hi: 7 },
+    { name: 'Already sorted', a: [2, 4, 6, 8, 10, 12], lo: 0, hi: 5 },
+    { name: 'Reversed', a: [9, 7, 5, 3, 1], lo: 0, hi: 4 },
+    { name: 'Repeated values', a: [5, 1, 5, 7, 2, 5], lo: 0, hi: 5 },
+    { name: 'Part of a bigger array', a: [7, 2, 9, 4, 8, 1, 6, 3], lo: 2, hi: 6 }
+];
+
+/* ---------- build every step of one partition call ----------
+   Like a debugger: each step shows the state BEFORE its highlighted line
+   runs, and the message says what that line is about to do. Next runs it. */
+function build(vals, lo, hi) {
+    const a = vals.map((v, id) => ({ v, id }));
+    const pv = vals[hi];
+    const steps = [], rows = [];
+    const checked = new Set();
+    let i = null, p = null, phase = 'setup';
+    const snap = (line, msg, o = {}) => steps.push(Object.assign({
+        a: a.slice(), checked: new Set(checked), rows: rows.length,
+        i, p, line, msg, phase, tone: '', involved: []
+    }, o));
+    const row = (label, ii, cmp, swap, swapped) =>
+        rows.push({ label, i: ii, cmp, swap, p, arr: a.map(o => o.v), swapped: swapped || [] });
+    const plural = (n, one, many) => n === 1 ? one : many;
+
+    snap(1, `Starts <code>partition(a, ${lo}, ${hi})</code>. It will rearrange a[${lo}..${hi}] around the pivot, ` +
+            `the last value: a[${hi}] = <b>${pv}</b>.`, { involved: [hi] });
+
+    snap(2, `Sets <code>p</code> to lo, so p = ${lo}. <code>p</code> marks where the next small value will go.`);
+    p = lo; phase = 'loop';
+    row('start', '', '', '');
+
+    for (let ii = lo; ; ii++) {
+        const go = ii < hi;
+        let msg;
+        if (ii === lo) msg = `Starts the loop with i = lo = ${lo}. Is ${lo} &lt; ${hi}? Yes, so the loop body runs.`;
+        else if (go) msg = `<code>i++</code> makes i = ${ii}. Is ${ii} &lt; ${hi}? Yes, so the loop body runs again.`;
+        else msg = `<code>i++</code> makes i = ${ii}. Is ${ii} &lt; ${hi}? <b>No</b>, so the loop ends.`;
+        snap(3, msg);
+        if (!go) { i = null; break; }
+        i = ii;
+
+        const x = a[i].v, small = x < pv;
+        snap(4, `Compares a[${i}] = ${x} with the pivot, ${pv}. Is ${x} &lt; ${pv}? <b>${small ? 'Yes' : 'No'}</b>` +
+                (x === pv ? ', because equal is not smaller' : '') +
+                (small ? ', so the swap runs next.' : `, so ${x} stays put and the loop goes on to its next pass.`),
+             { tone: small ? 'y' : 'n', involved: [i, hi] });
+        checked.add(a[i].id);
+
+        if (small) {
+            snap(5, i !== p
+                ? `Swaps a[${i}] = ${x} with a[${p}] = ${a[p].v}. That moves ${x} to just after the small values.`
+                : `Swaps a[${i}] with a[${p}]. Here i = p, so ${x} swaps with itself and nothing moves: ` +
+                  `it is already just after the small values.`,
+                 { tone: 'y', involved: [i, p] });
+            [a[i], a[p]] = [a[p], a[i]];
+            const swapped = [i, p];
+            snap(6, `<code>p++</code> makes p = ${p + 1}. The small values are now a[${lo}..${p}].`, { tone: 'y' });
+            p++;
+            row('', String(i), 'yes', `${swapped[0]} ↔ ${swapped[1]}`, swapped);
+        } else {
+            row('', String(i), 'no', '');
+        }
+    }
+
+    const nSmall = p - lo;
+    snap(9, p !== hi
+        ? `Swaps a[${p}] = ${a[p].v} with the pivot, a[${hi}] = ${pv}. The pivot drops in right after the ` +
+          `${nSmall} small ${plural(nSmall, 'value', 'values')}.`
+        : `Swaps a[${p}] with a[${hi}]. Here p = hi, so the pivot swaps with itself and stays put: ` +
+          `${plural(nSmall, 'the 1 other value is', `all ${nSmall} other values are`)} smaller.`,
+         { involved: [p, hi] });
+    [a[p], a[hi]] = [a[hi], a[p]];
+    phase = 'done';
+    row('after loop', '', '', `${p} ↔ ${hi}`, [p, hi]);
+
+    snap(10, `Returns p, which is ${p}: the index where the pivot ended up.`, { involved: [p] });
+
+    snap(null, `<code>partition</code> returned <b>${p}</b>. Every value left of index ${p} is smaller than ${pv}; ` +
+               `every value right of it is ${pv} or bigger. The pivot is in its final sorted spot.`,
+         { tone: 'done', ret: true });
+
+    return { steps, rows, pv };
+}
+
+/* ---------- state ---------- */
+let cur, run, k = 0, cw = 60, showRule = false, timer = null;
+const els = [], idxEls = [];
+const lane = $('lane');
+const ptrI = document.createElement('div');
+const ptrP = document.createElement('div');
+ptrI.className = 'ptr i'; ptrI.innerHTML = '<i class="tri"></i><span>i</span>';
+ptrP.className = 'ptr p'; ptrP.innerHTML = '<i class="tri"></i><span>p</span>';
+const brkBox = document.createElement('div');
+
+function load(vals, lo, hi) {
+    stop();
+    cur = { vals, lo, hi };
+    run = build(vals, lo, hi);
+    k = 0;
+    lane.innerHTML = '';
+    els.length = 0; idxEls.length = 0;
+    vals.forEach((v, id) => {
+        const el = document.createElement('div');
+        el.className = 'item';
+        el.innerHTML = '<span class="tag">pivot</span><div class="bar"></div><div class="val"></div>';
+        lane.appendChild(el);
+        els[id] = el;
+        const ix = document.createElement('div');
+        ix.className = 'idx';
+        lane.appendChild(ix);
+        idxEls.push(ix);
+    });
+    lane.append(ptrI, ptrP, brkBox);
+    $('vals').value = vals.join(', ');
+    $('loIn').value = lo;
+    $('hiIn').value = hi;
+    $('err').textContent = '';
+    layout();
+}
+
+function layout() {
+    const n = cur.vals.length;
+    const avail = $('lanewrap').clientWidth - 8;
+    cw = Math.max(30, Math.min(76, Math.floor(avail / n)));
+    lane.classList.add('still');
+    lane.style.width = n * cw + 'px';
+    const max = Math.max(...cur.vals, 1);
+    const fs = cw < 40 ? 15 : cw < 56 ? 17 : 20;
+    cur.vals.forEach((v, id) => {
+        const el = els[id];
+        el.style.width = cw + 'px';
+        const bar = el.querySelector('.bar');
+        bar.style.width = (cw - Math.max(6, cw * 0.18)) + 'px';
+        bar.style.height = (14 + 110 * v / max) + 'px';
+        const val = el.querySelector('.val');
+        val.textContent = v;
+        val.style.width = (cw - 6) + 'px';
+        val.style.fontSize = fs + 'px';
+    });
+    idxEls.forEach((ix, pos) => {
+        ix.style.left = pos * cw + 'px';
+        ix.style.width = cw + 'px';
+        const tags = [pos === cur.lo ? 'lo' : '', pos === cur.hi ? 'hi' : ''].filter(Boolean).join(' ');
+        ix.innerHTML = pos + (tags ? `<b>${tags}</b>` : '');
+    });
+    render();
+    requestAnimationFrame(() => requestAnimationFrame(() => lane.classList.remove('still')));
+}
+
+function classify(s, o, pos) {
+    const { lo, hi } = cur;
+    if (pos < lo || pos > hi) return 'out';
+    if (o.id === hi) return 'pivot';
+    if (s.checked.has(o.id)) return o.v < run.pv ? 'small' : 'big';
+    return 'idle';
+}
+
+function placePtr(el, pos, shift) {
+    if (pos === null) { el.hidden = true; return; }
+    el.hidden = false;
+    el.style.left = (pos * cw + cw / 2 + shift) + 'px';
+    el.style.transform = 'translateX(-50%)';
+}
+
+function brackets(s) {
+    const { lo, hi } = cur, pv = run.pv;
+    if (!showRule || s.phase === 'setup' || s.p === null) return [];
+    const out = [];
+    const add = (a, b, cls, label) => { if (b >= a) out.push({ a, b, cls, label }); };
+    if (s.phase === 'done') {
+        add(lo, s.p - 1, 'small', `< ${pv}`);
+        add(s.p + 1, hi, 'big', `≥ ${pv}`);
+    } else {
+        const end = lo + s.checked.size - 1;
+        add(lo, s.p - 1, 'small', `< ${pv}`);
+        add(s.p, end, 'big', `≥ ${pv}`);
+        add(end + 1, hi - 1, 'idle', 'not checked');
+    }
+    return out;
+}
+
+function render() {
+    const s = run.steps[k], prev = run.steps[k - 1];
+    const { lo, hi } = cur;
+
+    s.a.forEach((o, pos) => {
+        const el = els[o.id];
+        el.style.left = pos * cw + 'px';
+        let cls = 'item ' + classify(s, o, pos);
+        if (s.involved.includes(pos)) cls += ' cur';
+        if (s.ret && o.id === hi) cls += ' final';
+        el.className = cls;
+    });
+
+    const both = s.i !== null && s.p !== null && s.i === s.p;
+    const shift = both ? Math.min(16, cw * 0.3) : 0;
+    placePtr(ptrI, s.i, -shift);
+    placePtr(ptrP, s.p, shift);
+    ptrP.querySelector('span').textContent = s.ret ? 'p (returned)' : 'p';
+
+    brkBox.innerHTML = brackets(s).map(b => {
+        const w = (b.b - b.a + 1) * cw - 6;
+        const range = b.cls === 'idle' ? '' : `<br>a[${b.a}..${b.b}]`;
+        return `<div class="brk ${b.cls}" style="left:${b.a * cw + 3}px;width:${w}px"><b>${b.cls === 'idle' && w < 84 ? '?' : b.label}</b>${w > 64 ? range : ''}</div>`;
+    }).join('');
+
+    const msg = $('msg');
+    msg.className = 'msg' + (s.tone ? ' ' + s.tone : '');
+    msg.innerHTML = (s.line ? `<span class="kick">Next ▶ runs line ${s.line}</span>` : '<span class="kick">Finished</span>') + s.msg;
+    $('arrText').textContent = 'Array now: ' + s.a.map(o => o.v).join(', ');
+
+    $('code').innerHTML = '<span class="in">' + CODE.map((line, n) => {
+        const on = s.line === n + 1;
+        const esc = line.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+        const c = esc.indexOf('//');
+        const body = c >= 0 ? esc.slice(0, c) + `<span class="cm">${esc.slice(c)}</span>` : esc;
+        return `<span class="ln${on ? ' on' : ''}"${on ? ' aria-current="step"' : ''}><i>${n + 1}</i>${body}</span>`;
+    }).join('') + '</span>';
+
+    const vars = [
+        ['lo', lo], ['hi', hi], ['pivot', run.pv],
+        ['i', s.i === null ? '–' : s.i], ['p', s.p === null ? '–' : s.p]
+    ];
+    const pvars = prev ? { i: prev.i === null ? '–' : prev.i, p: prev.p === null ? '–' : prev.p } : {};
+    $('vars').innerHTML = vars.map(([name, v]) => {
+        const chg = prev && (name === 'i' || name === 'p') && pvars[name] !== v && v !== '–';
+        return `<div class="var${chg ? ' chg' : ''}${name === 'pivot' ? ' pv' : ''}"><div class="k">${name}</div><div class="v">${v}</div></div>`;
+    }).join('');
+
+    renderTrace(s.rows);
+
+    $('backBtn').disabled = k === 0;
+    $('nextBtn').disabled = k === run.steps.length - 1;
+    $('endBtn').disabled = k === run.steps.length - 1;
+    $('prog').textContent = `step ${k + 1} of ${run.steps.length}`;
+}
+
+function renderTrace(count) {
+    const { lo, hi, vals } = cur;
+    if (count === 0) {
+        $('trace').innerHTML = '<p class="empty">Rows appear here as the code runs, one per pass of the loop.</p>';
+        return;
+    }
+    const idx = vals.map((_, c) => `<th class="${c < lo || c > hi ? 'out' : ''}${c === 0 ? ' a0' : ''}">${c}</th>`).join('');
+    let html = `<table><thead><tr><th colspan="5" style="border-bottom:0"></th><th class="grp a0" colspan="${vals.length}">the array after this step</th></tr><tr><th>step</th><th>i</th><th>a[i] &lt; a[hi]?</th><th>swap</th><th>p</th>${idx}</tr></thead><tbody>`;
+    run.rows.slice(0, count).forEach((r, n) => {
+        const cells = r.arr.map((v, c) => {
+            const cls = (c < lo || c > hi ? 'out' : r.swapped.includes(c) ? 'swp' : '') + (c === 0 ? ' a0' : '');
+            return `<td class="${cls}">${v}</td>`;
+        }).join('');
+        html += `<tr class="${n === count - 1 ? 'last' : ''}"><td>${r.label}</td><td>${r.i}</td>` +
+                `<td class="${r.cmp}">${r.cmp}</td><td>${r.swap}</td><td>${r.p}</td>${cells}</tr>`;
+    });
+    $('trace').innerHTML = html + '</tbody></table>';
+}
+
+/* ---------- controls ---------- */
+function go(n) {
+    k = Math.max(0, Math.min(run.steps.length - 1, n));
+    render();
+}
+function stop() {
+    if (timer) clearInterval(timer);
+    timer = null;
+    $('playBtn').setAttribute('aria-pressed', 'false');
+    $('playBtn').textContent = 'Play';
+}
+function play() {
+    if (timer) { stop(); return; }
+    if (k === run.steps.length - 1) go(0);
+    $('playBtn').setAttribute('aria-pressed', 'true');
+    $('playBtn').textContent = 'Pause';
+    timer = setInterval(() => {
+        if (k < run.steps.length - 1) go(k + 1);
+        if (k === run.steps.length - 1) stop();
+    }, 1300);
+}
+
+$('nextBtn').onclick = () => { stop(); go(k + 1); };
+$('backBtn').onclick = () => { stop(); go(k - 1); };
+$('endBtn').onclick = () => { stop(); go(run.steps.length - 1); };
+$('resetBtn').onclick = () => { stop(); go(0); };
+$('playBtn').onclick = play;
+$('ruleBtn').onclick = () => {
+    showRule = !showRule;
+    $('ruleBtn').setAttribute('aria-pressed', String(showRule));
+    render();
+};
+
+document.addEventListener('keydown', e => {
+    if (e.target.closest('input,select,textarea') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'ArrowRight') { stop(); go(k + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft') { stop(); go(k - 1); e.preventDefault(); }
+});
+
+const sel = $('preset');
+sel.innerHTML = PRESETS.map((p, n) => `<option value="${n}">${p.name}</option>`).join('') +
+    '<option value="custom" hidden>Your own array</option>';
+sel.onchange = () => {
+    const p = PRESETS[+sel.value];
+    if (p) load(p.a.slice(), p.lo, p.hi);
+};
+
+$('randBtn').onclick = () => {
+    const n = 6 + Math.floor(Math.random() * 3);
+    const vals = Array.from({ length: n }, () => 1 + Math.floor(Math.random() * 20));
+    sel.value = 'custom';
+    load(vals, 0, n - 1);
+};
+
+function useCustom() {
+    const err = $('err');
+    const parts = $('vals').value.split(/[\s,;]+/).filter(Boolean);
+    if (parts.length < 2) { err.textContent = 'Type at least 2 numbers, separated by commas or spaces.'; return; }
+    if (parts.length > 12) { err.textContent = 'That is more than 12 numbers. Try a shorter array.'; return; }
+    const bad = parts.find(t => !/^\d{1,2}$/.test(t));
+    if (bad !== undefined) { err.textContent = `"${bad.slice(0, 12)}" is not a whole number from 0 to 99.`; return; }
+    const vals = parts.map(Number), n = vals.length;
+    const lo = $('loIn').value === '' ? 0 : Number($('loIn').value);
+    const hi = $('hiIn').value === '' ? n - 1 : Number($('hiIn').value);
+    if (!Number.isInteger(lo) || !Number.isInteger(hi) || lo < 0 || hi > n - 1) {
+        err.textContent = `lo and hi must be indexes from 0 to ${n - 1}.`; return;
+    }
+    if (lo >= hi) { err.textContent = 'lo must be smaller than hi, or there is nothing to partition.'; return; }
+    sel.value = 'custom';
+    load(vals, lo, hi);
+}
+$('useBtn').onclick = useCustom;
+['vals', 'loIn', 'hiIn'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') useCustom(); }));
+$('vals').addEventListener('input', () => { $('hiIn').value = ''; });
+
+new ResizeObserver(() => { if (cur) layout(); }).observe($('lanewrap'));
+
+load(PRESETS[0].a.slice(), PRESETS[0].lo, PRESETS[0].hi);
+        </script>
+    </body>
+</html>

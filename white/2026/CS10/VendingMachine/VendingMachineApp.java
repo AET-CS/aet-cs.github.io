@@ -53,5 +53,6 @@ public class VendingMachineApp {
                 System.out.println("Pick 0-5.");
             }
         }
+        in.close();
     }
 }

@@ -6,6 +6,11 @@ classes:
 ---
 
 ## Daily Calendar
+- December 18, 2026 (Friday)
+    - Holiday project: **SnowScene**, a winter scene with pictures, snow, animation and music
+    - Read the [SnowScene handout](./SnowScene/SnowScene.md)
+    - [Download and unzip these files](./SnowScene/SnowScene.zip). Put the .java files in the `src` folder of a new IntelliJ project, and put the `media` folder in the project folder (next to `src`, not inside it)
+    - Run `Demo` to see what's possible and `Gallery` to browse the pictures, then build your own scene in `MyScene.java`
 - December 14, 2026 (Monday)
     - Quicksort: the partition step
     - Step through partition with the [Partition Explorer](./practice/sorting/partition-explorer.html)

@@ -1,0 +1,21 @@
+SnowScene media credits
+=======================
+
+Clipart (all the .png files in media/)
+  Noto Emoji by Google -- https://github.com/googlefonts/noto-emoji
+  Licensed under the Apache License, Version 2.0
+  (https://www.apache.org/licenses/LICENSE-2.0). Resized to 256px.
+
+Backgrounds (the .jpg files in media/)
+  aurora.jpg      "Aurora Iceland" by Seanie2322, CC0
+                  https://www.flickr.com/photo.gne?id=39782124962
+  snowfield.jpg   "Snowy forest scene" by Janne Ranta, CC0
+                  https://www.flickr.com/photos/167351774@N07/39882965463
+  creek.jpg       "Lake Creek in snow, Oregon" by Bonnie Moreland, Public Domain Mark
+                  https://www.flickr.com/photo.gne?id=52727515982
+  skitown.jpg     "Free Christmas town image", rawpixel.com, CC0
+  alps.jpg        "Free village snowy mountains image", rawpixel.com, CC0
+  wonderland.jpg  "Winter forest landscape background", rawpixel.com, CC0
+  oldtown.jpg     "Winter Night Dutch Town" (Cleveland Museum of Art), via rawpixel.com, CC0
+
+  Found through Openverse (https://openverse.org), filtered to CC0 / public domain.

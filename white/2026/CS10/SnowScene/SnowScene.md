@@ -1,4 +1,9 @@
-# ❄️ SnowScene
+---
+title: "SnowScene"
+layout: single
+classes:
+  - wide
+---
 
 Build a holiday scene in Java: pictures, falling snow, animation and music.
 Your code goes in **`MyScene.java`**, inside `build()`.

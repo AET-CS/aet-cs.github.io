@@ -34,11 +34,9 @@ public class SierpinskiTriangle extends JPanel {
      * @param x2,   y2 Second vertex
      * @param x3,   y3 Third vertex
      */
-    private void drawSierpinski(Graphics g, int depth,
-            int x1, int y1,
-            int x2, int y2,
-            int x3, int y3) {
+    private void drawSierpinski(Graphics g, int depth, int x1, int y1, int x2, int y2, int x3, int y3) {
         // your code here
+
     }
 
     /**
